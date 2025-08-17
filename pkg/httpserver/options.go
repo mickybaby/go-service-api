@@ -15,10 +15,11 @@ func Port(port string) Option {
 	}
 }
 
-// Prefork -.
+// Prefork - (deprecated for Gin, kept for compatibility)
 func Prefork(prefork bool) Option {
 	return func(s *Server) {
-		s.prefork = prefork
+		// Gin doesn't support prefork mode like Fiber
+		// This option is kept for compatibility but does nothing
 	}
 }
 

@@ -51,7 +51,7 @@ func Run(cfg *config.Config) {
 	grpc.NewRouter(grpcServer.App, translationUseCase, l)
 
 	// HTTP Server
-	httpServer := httpserver.New(httpserver.Port(cfg.HTTP.Port), httpserver.Prefork(cfg.HTTP.UsePreforkMode))
+	httpServer := httpserver.New(httpserver.Port(cfg.HTTP.Port))
 	http.NewRouter(httpServer.App, cfg, translationUseCase, l)
 
 	// Start servers

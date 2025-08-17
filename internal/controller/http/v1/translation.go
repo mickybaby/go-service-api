@@ -5,7 +5,7 @@ import (
 
 	"github.com/evrone/go-clean-template/internal/controller/http/v1/request"
 	"github.com/evrone/go-clean-template/internal/entity"
-	"github.com/gofiber/fiber/v2"
+	"github.com/gin-gonic/gin"
 )
 
 // @Summary     Show history
@@ -17,15 +17,15 @@ import (
 // @Success     200 {object} entity.TranslationHistory
 // @Failure     500 {object} response.Error
 // @Router      /translation/history [get]
-func (r *V1) history(ctx *fiber.Ctx) error {
-	translationHistory, err := r.t.History(ctx.UserContext())
+func (r *V1) history(c *gin.Context) {
+	translationHistory, err := r.t.History(c.Request.Context())
 	if err != nil {
 		r.l.Error(err, "http - v1 - history")
-
-		return errorResponse(ctx, http.StatusInternalServerError, "database problems")
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "database problems"})
+		return
 	}
 
-	return ctx.Status(http.StatusOK).JSON(translationHistory)
+	c.JSON(http.StatusOK, translationHistory)
 }
 
 // @Summary     Translate
@@ -39,23 +39,23 @@ func (r *V1) history(ctx *fiber.Ctx) error {
 // @Failure     400 {object} response.Error
 // @Failure     500 {object} response.Error
 // @Router      /translation/do-translate [post]
-func (r *V1) doTranslate(ctx *fiber.Ctx) error {
+func (r *V1) doTranslate(c *gin.Context) {
 	var body request.Translate
 
-	if err := ctx.BodyParser(&body); err != nil {
+	if err := c.ShouldBindJSON(&body); err != nil {
 		r.l.Error(err, "http - v1 - doTranslate")
-
-		return errorResponse(ctx, http.StatusBadRequest, "invalid request body")
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		return
 	}
 
 	if err := r.v.Struct(body); err != nil {
 		r.l.Error(err, "http - v1 - doTranslate")
-
-		return errorResponse(ctx, http.StatusBadRequest, "invalid request body")
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		return
 	}
 
 	translation, err := r.t.Translate(
-		ctx.UserContext(),
+		c.Request.Context(),
 		entity.Translation{
 			Source:      body.Source,
 			Destination: body.Destination,
@@ -64,9 +64,9 @@ func (r *V1) doTranslate(ctx *fiber.Ctx) error {
 	)
 	if err != nil {
 		r.l.Error(err, "http - v1 - doTranslate")
-
-		return errorResponse(ctx, http.StatusInternalServerError, "translation service problems")
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "translation service problems"})
+		return
 	}
 
-	return ctx.Status(http.StatusOK).JSON(translation)
+	c.JSON(http.StatusOK, translation)
 }
